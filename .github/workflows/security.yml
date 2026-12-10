@@ -1,0 +1,28 @@
+name: security-checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  iac-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install checkov
+      - run: checkov -f main.tf --framework terraform --compact
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install detect-secrets
+      - run: |
+          detect-secrets scan > "$RUNNER_TEMP/findings.json"
+          python -c 'import json,sys; data=json.load(open(sys.argv[1])); print("Files with findings:", list(data["results"])); sys.exit(bool(data["results"]))' "$RUNNER_TEMP/findings.json"
+  dependency-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pip-audit
+      - run: pip-audit -r requirements.txt
