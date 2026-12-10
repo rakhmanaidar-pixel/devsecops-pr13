@@ -140,3 +140,8 @@ resource "aws_instance" "web" {
     kms_key_id = var.kms_key_arn
   }
 }
+
+resource "aws_s3_bucket_notification" "docs" {
+  bucket = aws_s3_bucket.docs.id
+  eventbridge = true
+}
